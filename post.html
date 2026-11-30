@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Share a photo on YourPage and tag friends or groups.">
+  <title>Post - Your Page</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body data-title="Post">
+<div id="content">
+  <form class="card" id="postForm" novalidate>
+    <label class="upload" id="up">
+      <span>Import image</span>
+      <input type="file" id="file" accept="image/*" hidden>
+    </label>
+    <label class="sr-only" for="desc">Description</label>
+    <input class="field" id="desc" placeholder="Description" maxlength="300">
+    <div class="tags">
+      <label class="sr-only" for="tags">Tags</label>
+      <input class="field" id="tags" placeholder="add #tags">
+      <button type="button" class="field tagbtn" id="friend">tag a friend</button>
+      <div class="tagwrap">
+        <button type="button" class="field tagbtn" id="group">tag a group</button>
+        <div class="bubble">Only people in the group will see this</div>
+      </div>
+    </div>
+    <div class="chips centered" id="shown"></div>
+    <p class="msg error" id="err" role="alert" hidden></p>
+    <button class="btn main" id="post" type="submit">Post</button>
+    <p class="msg ok" id="ok" role="status" hidden>Posted! Taking you to your page...</p>
+  </form>
+</div>
+
+<script src="layout.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+
+let image = '';    // the chosen picture, shrunk so it fits in browser storage
+let friends = [];  // people tagged in this post
+let groups = [];   // groups tagged in this post
+
+// Choosing a picture: shrink it and show it in the upload box.
+$('file').onchange = () => {
+  const file = $('file').files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, 1200 / Math.max(img.width, img.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+
+      image = canvas.toDataURL('image/jpeg', 0.8);
+      $('up').style.background = 'center / contain no-repeat url(' + image + ')';
+      $('up').querySelector('span').textContent = '';
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+};
+
+// Tags: the buttons show a count and the picks show as small labels with an X.
+function drawTags() {
+  $('friend').textContent = friends.length ? 'tag a friend (' + friends.length + ')' : 'tag a friend';
+  $('group').textContent = groups.length ? 'tag a group (' + groups.length + ')' : 'tag a group';
+
+  const chip = (kind, name, word) =>
+    `<button type="button" class="tagchip" data-kind="${kind}" data-name="${YP.esc(name)}" aria-label="Remove ${YP.esc(name)}">${word} ${YP.esc(name)} &#10005;</button>`;
+
+  $('shown').innerHTML =
+    friends.map(name => chip('friend', name, 'with')).join('') +
+    groups.map(name => chip('group', name, 'in')).join('');
+}
+
+$('shown').addEventListener('click', e => {
+  const chip = e.target.closest('[data-kind]');
+  if (!chip) return;
+  if (chip.dataset.kind === 'friend') friends = friends.filter(name => name !== chip.dataset.name);
+  else groups = groups.filter(name => name !== chip.dataset.name);
+  drawTags();
+});
+
+$('friend').onclick = async () => {
+  const chosen = await YP.pickMany(
+    'Tag a friend', YP.following(), friends,
+    'You aren’t following anyone yet. Add people from the Accounts page first.'
+  );
+  if (chosen) { friends = chosen; drawTags(); }
+};
+
+$('group').onclick = async () => {
+  const chosen = await YP.pickMany(
+    'Tag a group', YP.S('groups', []), groups,
+    'You aren’t in any groups yet. Use ADD social group in the sidebar to make one.'
+  );
+  if (chosen) { groups = chosen; drawTags(); }
+};
+
+// Posting: #tags get a # added if you left it off.
+function showError(text) {
+  $('err').textContent = text;
+  $('err').hidden = !text;
+}
+$('desc').oninput = () => showError('');
+
+$('postForm').onsubmit = e => {
+  e.preventDefault();
+  // Check the form before anything is saved.
+  if (!image && !$('desc').value.trim()) {
+    showError('Add a picture or a description before posting.');
+    $('desc').focus();
+    return;
+  }
+  showError('');
+  const tags = $('tags').value
+    .split(/[\s,]+/)
+    .filter(Boolean)
+    .map(tag => tag[0] === '#' ? tag : '#' + tag)
+    .join(' ');
+
+  const post = {
+    id: Date.now(), mine: true, author: YP.S('account', {}).user || 'You', img: image, desc: $('desc').value, tags,
+    friends, groups, likes: [], dislikes: [], comments: []
+  };
+
+  const posts = YP.getPosts();
+  posts.unshift(post);
+  YP.save('posts', posts);
+
+  // Browser storage can be full, especially with large images.
+  if (!YP.getPosts().some(p => p.id === post.id)) {
+    showError('That image is too big to save. Try a smaller one.');
+    return;
+  }
+  $('ok').hidden = false;
+  setTimeout(() => { location.href = 'your-page.html'; }, 900);
+};
+</script>
+</body>
+</html>

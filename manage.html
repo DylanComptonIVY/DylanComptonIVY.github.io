@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="See who is in your YourPage tab or group and delete it.">
+  <title>Settings - Your Page</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body data-title="Settings">
+<div id="content">
+  <div class="card" id="box"></div>
+</div>
+
+<script src="layout.js"></script>
+<script>
+// This page is opened from the gear next to a tab or group: manage.html?type=tab&name=Friends
+const params = new URLSearchParams(location.search);
+const type = params.get('type') === 'group' ? 'group' : 'tab';
+const name = params.get('name') || '';
+const key = type === 'group' ? 'groups' : 'tabs';
+const box = document.getElementById('box');
+
+document.querySelector('.bar h1').textContent = (type === 'group' ? 'Group' : 'Tab') + ' settings';
+
+if (!YP.S(key, []).includes(name)) {
+  box.innerHTML = `<h2>Not found</h2>
+    <p>That ${type} no longer exists.</p>
+    <a class="btn" href="main.html">Back home</a>`;
+} else {
+  const people = YP.S('members', {})[type + ':' + name] || [];
+  const peopleHtml = people.length
+    ? people.map(person => `<div class="row"><span class="icon">icon</span><span class="name">${YP.esc(person)}</span></div>`).join('')
+    : '<p class="muted">No one yet</p>';
+
+  box.innerHTML = `<h2>${YP.esc(name)}</h2>
+    <h3>${type === 'group' ? 'Invited to this group' : 'Accounts you follow in this tab'}</h3>
+    <div class="list">${peopleHtml}</div>
+    <button class="btn danger" id="del">Delete this ${type}</button>`;
+
+  document.getElementById('del').onclick = async () => {
+    const sure = await YP.confirmBox(
+      'Are you sure you want to delete the ' + type + ' "' + name + '"? This can’t be undone.',
+      'Yes, delete'
+    );
+    if (!sure) return;
+
+    YP.save(key, YP.S(key, []).filter(n => n !== name));
+
+    const members = YP.S('members', {});
+    delete members[type + ':' + name];
+    YP.save('members', members);
+
+    const selected = YP.S('current', null);
+    if (selected && selected.type === type && selected.name === name) YP.save('current', null);
+
+    location.href = 'main.html';
+  };
+}
+</script>
+</body>
+</html>

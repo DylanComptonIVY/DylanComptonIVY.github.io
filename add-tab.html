@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Create a new social tab on YourPage to organize the people you follow.">
+  <title>Add social tab - Your Page</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body data-title="Add social tab">
+<div id="content">
+  <div class="card">
+    <h2>ADD social tab</h2>
+    <input class="field" id="name" placeholder="name of tab">
+    <h3>Accounts to follow</h3>
+    <div class="list">
+      <input class="field" id="q" placeholder="Search for people">
+      <div id="rows"></div>
+    </div>
+    <button class="btn teal" id="make">Create tab</button>
+  </div>
+</div>
+
+<script src="layout.js"></script>
+<script>
+YP.setUpCreatePage({ key: 'tabs', type: 'tab', addLabel: 'Add', addedLabel: 'Added' });
+</script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Find a social group to join on YourPage.">
+  <title>Find a social group - Your Page</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body data-title="Find a social group">
+<div id="content">
+  <div class="card">
+    <h2>Find a social group</h2>
+    <a class="btn teal" href="create-group.html">or Create a social group</a>
+    <div class="list">
+      <input class="field" id="q" placeholder="Search">
+      <div id="rows"></div>
+    </div>
+  </div>
+</div>
+
+<script src="layout.js"></script>
+<script>
+// Placeholder groups until real ones exist.
+const GROUPS = [
+  ['Group', '100 people'],
+  ['Group', '16 people'],
+  ['Group', '1000 people'],
+  ['Group', '5 people'],
+  ['Group', '150 people'],
+  ['Group', '12 people']
+];
+YP.rows(document.getElementById('rows'), GROUPS, 'request', 'requested');
+</script>
+</body>
+</html>

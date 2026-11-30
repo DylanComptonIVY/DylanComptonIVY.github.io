@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Find people to follow on YourPage and see who is in your tabs and groups.">
+  <title>Accounts - Your Page</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body data-title="Accounts">
+<div id="content">
+  <div class="card">
+    <div class="seg" role="tablist">
+      <button role="tab" data-t="tabs">In your tabs</button>
+      <button role="tab" data-t="groups">In your groups</button>
+      <button role="tab" data-t="find">Find people</button>
+    </div>
+    <div id="view"></div>
+  </div>
+</div>
+
+<script src="layout.js"></script>
+<script>
+const view = document.getElementById('view');
+let tab = ['tabs', 'groups', 'find'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'tabs';
+let query = '';
+
+// For each person: which tabs and which groups they are in.
+function membership() {
+  const members = YP.S('members', {});
+  const result = {};
+  const entry = name => result[name] || (result[name] = { tabs: [], groups: [] });
+
+  YP.S('tabs', []).forEach(tabName =>
+    (members['tab:' + tabName] || []).forEach(person => entry(person).tabs.push(tabName)));
+  YP.S('groups', []).forEach(groupName =>
+    (members['group:' + groupName] || []).forEach(person => entry(person).groups.push(groupName)));
+  return result;
+}
+
+// A small label with an X that removes the person from that tab or group.
+const chip = (type, label, who) =>
+  `<button class="tagchip" data-remove="${type}" data-label="${YP.esc(label)}" data-who="${YP.esc(who)}" aria-label="Remove ${YP.esc(who)} from ${YP.esc(label)}">${YP.esc(label)} &#10005;</button>`;
+
+const personRow = (name, chips) => `
+  <div class="row prow">
+    <span class="icon">icon</span>
+    <span class="name">${YP.esc(name)}</span>
+    <span class="chip">${YP.followerText(name)}</span>
+    ${chips ? `<span class="chips">${chips}</span>` : ''}
+  </div>`;
+
+// "Find people": a few suggestions, or close matches for what was typed.
+function findHtml(mem) {
+  const term = query.trim();
+  const people = term ? YP.findPeople(term) : YP.suggested();
+
+  let notice = '';
+  if (!term) {
+    notice = people.length
+      ? '<p class="muted">Suggested: people in your groups</p>'
+      : '<p class="muted">Search for a username to find people.</p>';
+  }
+  if (!people.length) return notice + (term ? '<p class="muted">No one found</p>' : '');
+
+  return notice + people.map(name => {
+    const m = mem[name] || { tabs: [], groups: [] };
+    const where = m.tabs.concat(m.groups);
+    return `<div class="fp">
+      ${personRow(name, '')}
+      <div class="fbtns">
+        <button class="btn" data-add="tab" data-who="${YP.esc(name)}">Add to tab</button>
+        <button class="btn" data-add="group" data-who="${YP.esc(name)}">Invite to group</button>
+      </div>
+      ${where.length ? `<p class="meta">In: ${where.map(YP.esc).join(', ')}</p>` : ''}
+    </div>`;
+  }).join('');
+}
+
+// "In your tabs" and "In your groups": everyone, with a label for each place they are.
+function listHtml(mem) {
+  const key = tab === 'tabs' ? 'tabs' : 'groups';
+  const type = tab === 'tabs' ? 'tab' : 'group';
+  const people = Object.keys(mem).filter(name => mem[name][key].length);
+
+  if (!people.length) {
+    const where = tab === 'tabs' ? 'No one in your tabs yet.' : 'No one in your groups yet.';
+    return `<p class="muted">${where} Use Find people to add someone.</p>`;
+  }
+  return people.map(name => personRow(name, mem[name][key].map(label => chip(type, label, name)).join(''))).join('');
+}
+
+function drawList() {
+  const mem = membership();
+  document.getElementById('plist').innerHTML = tab === 'find' ? findHtml(mem) : listHtml(mem);
+}
+
+function draw() {
+  document.querySelectorAll('.seg button').forEach(button => {
+    const on = button.dataset.t === tab;
+    button.classList.toggle('on', on);
+    button.setAttribute('aria-selected', on);
+  });
+
+  view.innerHTML =
+    (tab === 'find' ? '<input class="field" id="q" placeholder="Search for a username">' : '') +
+    '<div class="list" id="plist"></div>';
+
+  const search = document.getElementById('q');
+  if (search) {
+    search.value = query;
+    search.addEventListener('input', () => { query = search.value; drawList(); });
+  }
+  drawList();
+}
+
+document.querySelector('.seg').addEventListener('click', e => {
+  const button = e.target.closest('button');
+  if (!button) return;
+  tab = button.dataset.t;
+  history.replaceState(null, '', '#' + tab);
+  draw();
+});
+
+view.addEventListener('click', async e => {
+  const members = YP.S('members', {});
+
+  // Remove a person from one tab or group
+  const remove = e.target.closest('[data-remove]');
+  if (remove) {
+    const key = remove.dataset.remove + ':' + remove.dataset.label;
+    members[key] = (members[key] || []).filter(name => name !== remove.dataset.who);
+    YP.save('members', members);
+    drawList();
+    return;
+  }
+
+  // Add a person to a tab, or invite them to a group
+  const add = e.target.closest('[data-add]');
+  if (!add) return;
+  const type = add.dataset.add;
+  const who = add.dataset.who;
+  const containers = YP.S(type === 'tab' ? 'tabs' : 'groups', []);
+
+  const chosen = await YP.pick(
+    type === 'tab' ? 'Add ' + who + ' to which tab?' : 'Invite ' + who + ' to which group?',
+    containers.map(label => ({ label, off: (members[type + ':' + label] || []).includes(who) })),
+    type === 'tab'
+      ? 'You don’t have any tabs yet. Use ADD social tab in the sidebar to make one.'
+      : 'You don’t have any groups yet. Use ADD social group in the sidebar to make one.'
+  );
+  if (!chosen) return;
+
+  const key = type + ':' + chosen;
+  members[key] = (members[key] || []).concat(who);
+  YP.save('members', members);
+  drawList();
+});
+
+draw();
+</script>
+</body>
+</html>

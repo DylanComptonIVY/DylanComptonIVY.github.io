@@ -1,44 +1,110 @@
-* { box-sizing: border-box; margin: 0; padding: 0;}
-body { font-family: Arial, Helvetica, sans-serif; background: #22d3e6; color: #111; min-height: 100vh; }
-a {color: inherit; text-decoration: none; }
+/* ============================================================================
+   style.css - the front page (index.html) and the login page (login.html).
+   Every page after login uses app.css instead.
+   ========================================================================== */
 
-/* shared buttons */
-.pill {display: block; background: #12b5d6; border-radius: 40px; padding: 18px; text-align: center; margin-bottom: 12px; }
-.pill:hover {background: #0e9fbd; }
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
 
-/*Front Page*/
-.top-bar {position: absolute; top: 0; left: 0; right: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center;padding: 15px 20px; }
-.logo-box { background: none; padding: 0; }
-.logo-img { height: 170px; display: block; }
-.auth-link { background: rgba(255, 255, 255,.85); padding: 8px 20px; font-size: .9rem; border-radius: 30px; }
-.hero { padding: 0px; min-height: 0; }
-.hero-img { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; }
+body {
+  line-height: 1.5;
+  font-family: Arial, Helvetica, sans-serif;
+  background: #22d3e6;
+  color: #111;
+  min-height: 100vh;
+}
 
-/*login*/
-.login-page { display: flex; align-items: center; justify-content: space-around; min-height: 100vh; padding: 20px; }
-.login-card { background: #4da3ff; border-radius: 30px; padding: 40px; width: 320px; display: flex; flex-direction: column; gap: 20px; align-items: center; }
-.login-card input { width: 100%; padding: 14px; border: none; border-radius: 30px; background: #eee; text-align: center; font-size: 1rem; }
-.login-card button { padding: 14px 40px; border: none; border-radius: 30px; background: #eee; font-size: 1rem; cursor: pointer; }
-
-/*MainPage*/
-.banner { height: 90px; background: #22d3e6; }
-.layout { display: grid; grid-template-columns: 1fr 3fr 1fr; gap: 10px; padding: 10px; }
-.side { background: #a66cff; padding: 30px 20px; border-radius: 6px; }
-.side h3 { text-align: center; font-weight: normal; margin: 30px 0; }
-.center { display: flex; flex-direction: column; }
-.tab-title { background: #f0c869; text-align: center; padding: 22px; }
-.feed { background: #7a1cf0; padding: 10px 40px; }
-.feed h2 { color: #fff; text-align: center; font-size: 2.4rem; margin-bottom: 10px; }
-.post { background: #d4d8dc; height: 380px; display: flex; align-items: center; justify-content: center; }
-.actions { background: #f08a7a; text-align: center; padding: 10px; }
-.comments { background: #e88fd0; text-align: center; padding: 40px 10px; }
-.footer-nav { background: #dcc6f0; text-align: center; padding: 20px; }
+a {
+  color: inherit;
+  text-decoration: none;
+}
 
 
+/* ---------- Photo and header (both pages) ---------- */
+
+/* The photo fills the whole screen, behind everything */
+.hero-img {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -1;
+}
+
+/* Small logo on the left, button on the right */
+.top-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 20px;
+}
+.logo-img {
+  height: 60px;
+  display: block;
+}
+.auth-link {
+  background: rgba(255, 255, 255, .85);
+  padding: 8px 20px;
+  font-size: 1rem;
+  border-radius: 30px;
+}
 
 
+/* ---------- Login ---------- */
 
+.login-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 20px;
+}
+.login-card {
+  background: #4da3ff;
+  border-radius: 30px;
+  padding: 40px;
+  width: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  align-items: center;
+}
+.login-card input {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 30px;
+  background: #eee;
+  text-align: center;
+  font-size: 1rem;
+}
+.login-card button {
+  padding: 14px 40px;
+  border: none;
+  border-radius: 30px;
+  background: #eee;
+  font-size: 1rem;
+  cursor: pointer;
+}
 
-@media (max-width: 800px) {
-    .layout { grid-template-columns: 1fr; }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+:focus-visible {
+  outline: 3px solid #ffd400;
+  outline-offset: 2px;
 }

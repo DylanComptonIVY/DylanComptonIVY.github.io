@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Create a new social group on YourPage to share photos with friends.">
+  <title>Create a social group - Your Page</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body data-title="Create a social group">
+<div id="content">
+  <div class="card">
+    <h2>Create a social group</h2>
+    <input class="field" id="name" placeholder="name of group">
+    <h3>Accounts to invite</h3>
+    <div class="list">
+      <input class="field" id="q" placeholder="Search for people">
+      <div id="rows"></div>
+    </div>
+    <button class="btn teal" id="make">Create group</button>
+  </div>
+</div>
+
+<script src="layout.js"></script>
+<script>
+YP.setUpCreatePage({ key: 'groups', type: 'group', addLabel: 'Invite', addedLabel: 'Invited' });
+</script>
+</body>
+</html>

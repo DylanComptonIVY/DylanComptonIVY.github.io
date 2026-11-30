@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Change text size, night mode and captions on YourPage, and find helpful accessibility resources.">
+  <title>Settings - Your Page</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body data-title="Settings">
+<div id="content">
+  <div class="card">
+    <h2>Settings</h2>
+    <div class="list">
+      <div class="row">
+        <span class="name">Text size</span>
+        <select class="btn" id="size">
+          <option value="90">Small</option>
+          <option value="100">Normal</option>
+          <option value="125">Large</option>
+          <option value="150">Extra large</option>
+        </select>
+      </div>
+      <div class="row"><a class="name" href="mailto:you@example.com?subject=Bug report">report a bug</a></div>
+      <div class="row"><span class="name">Night mode</span><button class="btn toggle" id="night"></button></div>
+      <div class="row"><span class="name">Closed captions</span><button class="btn toggle" id="cc"></button></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Text size guide</h2>
+    <table class="guide">
+      <caption>What each text size setting does</caption>
+      <thead><tr><th scope="col">Setting</th><th scope="col">Body text</th><th scope="col">Best for</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Small</th><td>about 14px</td><td>Seeing more on screen</td></tr>
+        <tr><th scope="row">Normal</th><td>16px</td><td>Most people</td></tr>
+        <tr><th scope="row">Large</th><td>20px</td><td>Easier reading</td></tr>
+        <tr><th scope="row">Extra large</th><td>24px</td><td>Low vision</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="card">
+    <h2>Keyboard help</h2>
+    <ul class="plain">
+      <li><strong>Tab</strong> moves to the next button or link.</li>
+      <li><strong>Enter</strong> opens the selected button or link.</li>
+      <li><strong>Esc</strong> closes a sidebar or pop-up window.</li>
+    </ul>
+  </div>
+</div>
+
+<script src="layout.js"></script>
+<script>
+const prefs = YP.prefs;
+const sizeSelect = document.getElementById('size');
+const nightButton = document.getElementById('night');
+const ccButton = document.getElementById('cc');
+
+function drawButtons() {
+  nightButton.textContent = prefs.night ? 'on' : 'off';
+  ccButton.textContent = prefs.cc ? 'on' : 'off';
+  nightButton.classList.toggle('on', prefs.night);
+  ccButton.classList.toggle('on', prefs.cc);
+}
+
+sizeSelect.value = prefs.size;
+drawButtons();
+
+sizeSelect.onchange = () => {
+  prefs.size = +sizeSelect.value;
+  document.documentElement.style.fontSize = prefs.size + '%';
+  YP.save('prefs', prefs);
+};
+nightButton.onclick = () => {
+  prefs.night = !prefs.night;
+  document.body.classList.toggle('night', prefs.night);
+  YP.save('prefs', prefs);
+  drawButtons();
+};
+ccButton.onclick = () => {
+  prefs.cc = !prefs.cc;
+  YP.save('prefs', prefs);
+  drawButtons();
+};
+</script>
+</body>
+</html>

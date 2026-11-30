@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="See your own posts on YourPage, who liked them, and delete ones you no longer want.">
+  <title>Your page - Your Page</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body data-title="Your page">
+<div id="content">
+  <div id="posts"><p class="empty">It&rsquo;s empty, post something</p></div>
+</div>
+
+<script src="layout.js"></script>
+<script>
+YP.showPosts(
+  document.getElementById('posts'),
+  () => YP.getPosts(),
+  true,
+  '<p class="empty">It&rsquo;s empty, post something</p>'
+);
+</script>
+</body>
+</html>

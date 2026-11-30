@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Posts you saved on YourPage.">
+  <title>Saved - Your Page</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body data-title="Saved">
+<div id="content">
+  <div id="posts"></div>
+</div>
+
+<script src="layout.js"></script>
+<script>
+YP.showPosts(
+  document.getElementById('posts'),
+  () => YP.getPosts().filter(post => post.saved),
+  false,
+  '<p class="empty">You gotta save a post</p>'
+);
+</script>
+</body>
+</html>

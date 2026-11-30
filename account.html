@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Edit your YourPage username and bio.">
+  <title>Your account - Your Page</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body data-title="Your account">
+<div id="content">
+  <div class="card">
+    <h2>Your account</h2>
+    <form id="acct" novalidate>
+      <div class="account-top">
+        <label class="sr-only" for="user">Username</label>
+        <input class="field" id="user" placeholder="Username" autocomplete="username">
+        <a class="btn" href="settings.html">settings</a>
+      </div>
+      <p class="msg error" id="userErr" role="alert" hidden></p>
+      <label class="big-icon" id="iconBox" title="Upload your icon">
+        <span id="iconText">Upload icon</span>
+        <input type="file" id="iconFile" accept="image/*" class="sr-only">
+      </label>
+      <button type="button" class="btn" id="iconRemove" hidden>Remove icon</button>
+      <label class="sr-only" for="bio">Bio</label>
+      <input class="field" id="bio" placeholder="Bio" maxlength="150">
+      <button class="btn main" type="submit">Save</button>
+      <p class="msg ok" id="ok" role="status" hidden>Saved! Your account was updated.</p>
+    </form>
+  </div>
+</div>
+
+<script src="layout.js"></script>
+<script>
+const account = YP.S('account', { user: '', bio: '' });
+const userInput = document.getElementById('user');
+const bioInput = document.getElementById('bio');
+
+userInput.value = account.user;
+
+// The icon: shrink the chosen picture to a small square and keep it.
+function drawIcon() {
+  const box = document.getElementById('iconBox');
+  box.style.backgroundImage = account.icon ? 'url(' + account.icon + ')' : '';
+  document.getElementById('iconText').hidden = !!account.icon;
+  document.getElementById('iconRemove').hidden = !account.icon;
+}
+drawIcon();
+
+document.getElementById('iconFile').onchange = e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const size = 256;
+      const side = Math.min(img.width, img.height);   // crop the middle square
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fff';             // see-through pictures get a white backing, not black
+      ctx.fillRect(0, 0, size, size);
+      ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
+      account.icon = canvas.toDataURL('image/jpeg', 0.85);
+      YP.save('account', account);
+      drawIcon();
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+};
+
+document.getElementById('iconRemove').onclick = () => {
+  account.icon = '';
+  YP.save('account', account);
+  drawIcon();
+};
+bioInput.value = account.bio;
+
+// Shows the problem as soon as you type, before you ever press Save.
+function check() {
+  const name = userInput.value.trim();
+  let problem = '';
+  if (!name) problem = 'Please enter a username.';
+  else if (name.length < 3) problem = 'Username must be at least 3 characters.';
+  else if (!/^[A-Za-z0-9_.]+$/.test(name)) problem = 'Use only letters, numbers, dots and underscores.';
+  const box = document.getElementById('userErr');
+  box.textContent = problem;
+  box.hidden = !problem;
+  userInput.setAttribute('aria-invalid', problem ? 'true' : 'false');
+  return !problem;
+}
+userInput.oninput = () => { check(); document.getElementById('ok').hidden = true; };
+
+document.getElementById('acct').onsubmit = e => {
+  e.preventDefault();
+  if (!check()) return;
+  YP.save('account', { user: userInput.value.trim(), bio: bioInput.value, icon: account.icon });
+  document.getElementById('ok').hidden = false;
+};
+</script>
+</body>
+</html>

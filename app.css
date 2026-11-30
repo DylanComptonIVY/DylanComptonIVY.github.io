@@ -1,0 +1,959 @@
+/* ============================================================================
+   app.css - styles for every page after login (not the front page or login)
+
+   Sections:
+     1. Colors
+     2. Page frame        background, header, bottom nav
+     3. Sidebars          sliding side panels and their tabs
+     4. Buttons and fields
+     5. Cards and lists
+     6. Posts
+     7. Accounts page
+     8. Pop-up windows
+     9. Night mode        everything that changes at night, in one place
+    10. Small screens
+   ========================================================================== */
+
+
+/* ---------- 1. Colors ---------- */
+
+:root {
+  --rail: #8b6cf0;
+  --card: #eef2f4;
+  --ink: #111;
+  --pill: #12b5d6;
+}
+
+body.night {
+  --rail: #000;
+  --card: #000;
+  --ink: #fff;
+  --pill: #000;
+}
+
+
+/* ---------- 2. Page frame ---------- */
+
+body {
+  background: #5a2cf5;
+  color: var(--ink);
+  font-family: Arial, sans-serif;
+  line-height: 1.5;
+  min-height: 100vh;
+  padding: 0 4.375rem 150px;
+}
+
+/* The purple strips down both edges of the screen */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  width: 3.5rem;
+  background: var(--rail);
+  z-index: 5;
+}
+body::before {
+  left: 0;
+  border-right: 2px solid #111;
+}
+body::after {
+  right: 0;
+  border-left: 2px solid #111;
+}
+
+/* The orange header with the logo and page title */
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  max-width: 880px;
+  margin: 0 auto;
+  background: #ffbd4a;
+  color: #111;
+  padding: 8px 12px;
+  border: 2px solid #111;
+  border-top: 0;
+}
+.bar h1 {
+  flex: 1;
+  text-align: center;
+  font-size: 1.2rem;
+  font-weight: normal;
+}
+.logo {
+  height: 48px;
+  display: block;
+  border-radius: 30px;
+  border: 2px solid #111;
+  background: #1e2fd6;
+}
+
+.shell {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 10px 0;
+}
+.center {
+  min-height: 60vh;
+}
+
+/* The bottom navigation bar */
+.bottom {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: min(660px, calc(100vw - 8.75rem));
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  background: #e6c9f5;
+  border: 2px solid #111;
+  border-bottom: 0;
+  padding: 10px;
+  z-index: 15;
+}
+.bottom a {
+  flex: 1;
+  min-height: 46px;
+  display: flex;
+  align-items: center;       /* keeps labels centered at any text size */
+  justify-content: center;
+  min-width: 0;
+  text-align: center;
+  line-height: 1.2;
+  background: #8b6cf0;
+  color: #1a0f5c;
+  border-radius: 30px;
+  padding: 12px 6px;
+  text-decoration: none;
+}
+
+
+/* ---------- 3. Sidebars ---------- */
+
+/* Hidden off-screen until opened */
+.rail {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  width: min(260px, 70vw);
+  overflow: auto;
+  background: var(--rail);
+  color: #fff;
+  padding: 20px 14px;
+  z-index: 20;
+  transition: transform .25s;
+  border: 2px solid #111;
+}
+.rail h2 {
+  text-align: center;
+  font-size: 1rem;
+  margin-bottom: 14px;
+}
+.rail.left {
+  left: 3.5rem;
+  transform: translateX(calc(-100% - 4rem));
+  border-radius: 0 20px 20px 0;
+}
+.rail.right {
+  right: 3.5rem;
+  transform: translateX(calc(100% + 4rem));
+  border-radius: 20px 0 0 20px;
+}
+body.open-L .rail.left,
+body.open-R .rail.right {
+  transform: none;
+}
+
+/* The rounded tabs on the edges that open the sidebars */
+.handle {
+  position: fixed;
+  top: 50%;
+  z-index: 25;
+  width: 3rem;
+  writing-mode: vertical-rl;
+  text-align: center;
+  background: #9b7cf5;
+  color: #1a0f5c;
+  border: 2px solid #111;
+  border-radius: 30px;
+  padding: 1.625rem .75rem;
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+.handle.left {
+  left: .25rem;
+  transform: translateY(-50%) rotate(180deg);
+}
+.handle.right {
+  right: .25rem;
+  transform: translateY(-50%);
+}
+
+/* Dims the page while a sidebar is open */
+.scrim {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, .35);
+  z-index: 10;
+  display: none;
+}
+body.open-L .scrim,
+body.open-R .scrim {
+  display: block;
+}
+
+/* A tab or group in a sidebar, with its settings gear */
+.item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.item .pill {
+  flex: 1;
+  margin-bottom: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pill {
+  display: block;
+  background: var(--pill);
+  color: #111;
+  border-radius: 40px;
+  padding: 14px;
+  text-align: center;
+  margin-bottom: 10px;
+  text-decoration: none;
+}
+.pill.add {
+  background: #0e8fa3;
+  border: 2px solid #111;
+}
+.pill.sel {                  /* the selected tab or group */
+  background: #ffbd4a;
+  border: 2px solid #111;
+}
+.gear {
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  color: #111;
+  border: 2px solid #111;
+  text-decoration: none;
+  font-size: 1.3rem;
+}
+
+
+/* ---------- 4. Buttons and fields ---------- */
+
+.btn {
+  border: 2px solid #111;
+  border-radius: 30px;
+  background: #fff;
+  padding: 10px 22px;
+  font-size: 1rem;
+  cursor: pointer;
+  color: #111;
+}
+.btn.on     { background: #9be8a9; }
+.btn.main   { background: #c9a2e8; padding: 12px 50px; }
+.btn.teal   { background: #0e8fa3; padding: 12px 40px; }
+.btn.danger { background: #ff8f8f; }
+.btn:disabled {
+  opacity: .5;
+  cursor: default;
+}
+select.btn {
+  text-align: center;
+  text-align-last: center;
+}
+.toggle {
+  min-width: 90px;
+}
+.btn-row {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+a.btn {
+  text-decoration: none;
+}
+
+.field {
+  width: min(420px, 100%);
+  padding: 12px;
+  border: 2px solid #111;
+  border-radius: 30px;
+  background: #fff;
+  color: #111;
+  text-align: center;
+  font-size: 1rem;
+}
+
+/* Post page: upload box and tag fields */
+.upload {
+  width: min(420px, 100%);
+  height: 260px;
+  border: 3px dashed #111;
+  border-radius: 30px;
+  background: #f4a94d;
+  color: #111;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  text-align: center;
+}
+.tags {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: 100%;
+}
+.tags .field {
+  width: 200px;
+  background: #f4a94d;
+}
+.tagbtn {
+  cursor: pointer;
+  font-family: inherit;
+}
+.tagwrap {
+  position: relative;
+}
+
+/* The thought bubble that shows when hovering "tag a group" */
+.bubble {
+  display: none;
+  position: absolute;
+  bottom: 120%;
+  right: -20px;
+  width: 200px;
+  background: #fff;
+  color: #111;
+  border: 2px solid #111;
+  border-radius: 28px;
+  padding: 14px;
+  text-align: center;
+  font-size: 1rem;
+  z-index: 5;
+}
+.bubble::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 30px;
+  border: 10px solid transparent;
+  border-top-color: #111;
+}
+.tagwrap:hover .bubble,
+.tagwrap:focus-within .bubble {
+  display: block;
+}
+
+/* A checkbox choice in the "tag a friend" window */
+.opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 2px solid #111;
+  border-radius: 30px;
+  background: #fff;
+  color: #111;
+  cursor: pointer;
+  text-align: left;
+}
+
+
+/* ---------- 5. Cards and lists ---------- */
+
+.card {
+  background: var(--card);
+  border-radius: 30px;
+  padding: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: center;
+}
+.empty {
+  color: #fff;
+  text-align: center;
+  font-size: 1.4rem;
+  padding: 25vh 10px;
+}
+.muted {
+  text-align: center;
+  opacity: .8;
+  margin-bottom: 10px;
+}
+.meta {
+  text-align: center;
+  font-size: 1rem;
+}
+
+.list {
+  width: 100%;
+  border: 2px solid #111;
+  border-radius: 30px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #fff;
+  color: #111;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 2px solid #111;
+  border-radius: 30px;
+  padding: 4px;
+}
+.row[hidden] {
+  display: none;
+}
+.icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: #3b6fe8;
+  color: #123;
+  font-size: .75rem;
+  display: grid;
+  place-items: center;
+}
+.name {
+  flex: 1;
+  text-align: center;
+}
+a.name {
+  color: inherit;
+  text-decoration: none;
+}
+.chip {
+  border: 2px solid #111;
+  border-radius: 30px;
+  padding: 6px 12px;
+}
+.account-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+}
+.account-top .field {
+  width: 40%;
+}
+.big-icon {
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  background: #b9c9cf center / cover no-repeat;
+  cursor: pointer;
+  margin: 10px auto;
+  border: 2px solid #111;
+  display: grid;
+  place-items: center;
+  color: #111;
+}
+
+
+/* ---------- 6. Posts ---------- */
+
+.card.pc {
+  background: #d98cf0;
+  align-items: stretch;
+  margin-bottom: 16px;
+  color: #111;
+}
+.card.pc .btn.danger {
+  align-self: center;
+}
+
+/* Top of a post: poster's icon and name */
+.phead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.avatar {
+  object-fit: cover;          /* a picture icon fills the circle */
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: none;
+  border-radius: 50%;
+  background: #3b6fe8;
+  color: #fff;
+  font-weight: bold;
+  font-size: 1.2rem;
+  display: grid;
+  place-items: center;
+}
+.pname {
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+/* The whole image is shown, never cropped */
+.pimg {
+  width: 100%;
+  height: auto;
+  max-height: 75vh;
+  object-fit: contain;
+  background: rgba(0, 0, 0, .08);
+  border-radius: 16px;
+  border: 2px solid #111;
+}
+.cap {
+  background: #e8e8ec;
+  color: #111;
+  border-radius: 30px;
+  padding: 14px;
+  text-align: center;
+}
+.ctags {
+  margin-top: 6px;
+  font-size: 1rem;
+  opacity: .85;
+}
+
+/* Like, Dislike, Save, Comment, Repost */
+.acts {
+  display: flex;
+  justify-content: space-around;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.circ {
+  width: 5rem;
+  height: 5rem;
+  border-radius: 50%;
+  border: 2px solid #111;
+  color: #111;
+  font-size: 1rem;
+  line-height: 1.1;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.circ[data-act="like"],
+.circ[data-act="dislike"] {
+  font-size: 1.5rem;
+}
+.circ b {
+  font-size: 1rem;
+}
+.circ.green  { background: #4cc36a; }
+.circ.red    { background: #ef5b5b; }
+.circ.blue   { background: #5bb4ef; }
+.circ.yellow { background: #f3e27a; }
+.circ.gray   { background: #dcdce2; }
+.circ.on {
+  outline: 4px solid #111;
+}
+
+/* Who liked and disliked (Your page only) */
+.who {
+  background: rgba(255, 255, 255, .6);
+  color: #111;
+  border-radius: 20px;
+  padding: 12px;
+}
+
+/* Comments box */
+.cbox {
+  background: rgba(255, 255, 255, .6);
+  color: #111;
+  border-radius: 20px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.clist {
+  max-height: 220px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.cform {
+  display: flex;
+  gap: 8px;
+}
+.cform .cin {
+  flex: 1;
+  width: auto;
+  text-align: left;
+  padding: 10px 16px;
+}
+
+
+/* ---------- 7. Accounts page ---------- */
+
+.seg {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.seg button {
+  border: 2px solid #111;
+  border-radius: 30px;
+  background: #fff;
+  color: #111;
+  padding: 10px 18px;
+  font-size: 1rem;
+  cursor: pointer;
+}
+.seg button.on {
+  background: #8b6cf0;
+  color: #fff;
+}
+.prow {
+  flex-wrap: wrap;
+}
+.prow .name {
+  text-align: left;
+  min-width: 120px;
+}
+.chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.chips.centered {            /* also used for the tags on the Post page */
+  justify-content: center;
+}
+.tagchip {
+  border: 2px solid #111;
+  border-radius: 30px;
+  background: #cfe9ff;
+  color: #111;
+  padding: 6px 12px;
+  font-size: 1rem;
+  cursor: pointer;
+}
+.fp {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.fbtns {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.fbtns .btn {
+  padding: 8px 16px;
+  font-size: 1rem;
+}
+#view {
+  width: 100%;
+}
+#view .list,
+#view .field {
+  box-sizing: border-box;
+}
+#view .field {
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+
+/* ---------- 8. Pop-up windows ---------- */
+
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, .6);
+  display: none;
+  place-items: center;
+  z-index: 50;
+  padding: 20px;
+}
+.modal.show {
+  display: grid;
+}
+.dialog {
+  max-width: 420px;
+  text-align: center;
+}
+.dialog.card {
+  align-items: stretch;
+  max-height: 80vh;
+  overflow: auto;
+  color: #111;
+}
+.gpick {
+  width: 100%;
+}
+
+
+/* ---------- 9. Night mode ---------- */
+/* Black everywhere, white text, white outlines. */
+
+body.night {
+  background: #000;
+}
+body.night::before,
+body.night::after {
+  background: #000;
+  border-color: #fff;
+}
+
+/* Frame */
+body.night .bar,
+body.night .rail,
+body.night .bottom {
+  background: #000;
+  color: #fff;
+  border-color: #fff;
+}
+body.night .logo {
+  background: #000;
+  border-color: #fff;
+}
+body.night .handle {
+  background: #000;
+  color: #fff;
+  border-color: #fff;
+}
+body.night .scrim {
+  background: rgba(0, 0, 0, .6);
+}
+
+/* Buttons */
+body.night .bottom a,
+body.night .pill,
+body.night .btn,
+body.night .chip {
+  background: #000;
+  color: #fff;
+  border: 2px solid #fff;
+}
+body.night .pill.sel,
+body.night .btn.on {
+  background: #fff;
+  color: #000;
+}
+body.night .gear {
+  background: #000;
+  color: #fff;
+  border-color: #fff;
+}
+
+/* Fields, cards, lists */
+body.night .card {
+  background: #000;
+  border: 2px solid #fff;
+  color: #fff;
+}
+body.night .field {
+  background: #000;
+  color: #fff;
+  border-color: #fff;
+}
+body.night .field::placeholder {
+  color: #bbb;
+}
+body.night .list,
+body.night .row {
+  background: #000;
+  border-color: #fff;
+  color: #fff;
+}
+body.night .icon,
+body.night .big-icon {
+  background-color: #000;
+  color: #fff;
+  border: 2px solid #fff;
+}
+body.night .upload,
+body.night .opt,
+body.night .bubble {
+  background: #000;
+  color: #fff;
+  border-color: #fff;
+}
+body.night .bubble::after {
+  border-top-color: #fff;
+}
+
+/* Posts */
+body.night .avatar {
+  background-color: #000;
+  border: 2px solid #fff;
+}
+body.night .cap {
+  background: #000;
+  color: #fff;
+  border: 2px solid #fff;
+}
+body.night .pimg {
+  border-color: #fff;
+}
+body.night .circ {
+  background: #000;
+  color: #fff;
+  border-color: #fff;
+}
+body.night .circ.on {
+  background: #fff;
+  color: #000;
+  outline-color: #fff;
+}
+body.night .who,
+body.night .cbox {
+  background: #000;
+  color: #fff;
+  border: 2px solid #fff;
+}
+
+/* Accounts page */
+body.night .seg button,
+body.night .tagchip {
+  background: #000;
+  color: #fff;
+  border-color: #fff;
+}
+body.night .seg button.on {
+  background: #fff;
+  color: #000;
+}
+
+
+/* ---------- 10. Small screens ---------- */
+
+@media (max-width: 800px) {
+  .bottom a {
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 700px) {
+  body {
+    padding: 0 3.875rem 150px;
+  }
+  .bottom {
+    width: calc(100vw - 7.75rem);
+  }
+  .bottom a {
+    font-size: .85rem;
+    padding: 10px 2px;
+  }
+  .bar h1 {
+    font-size: .95rem;
+  }
+}
+
+/* ---------- 11. Accessibility extras ---------- */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+:focus-visible {
+  outline: 3px solid #ffd400;
+  outline-offset: 2px;
+}
+.msg {
+  margin: 10px 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-weight: bold;
+  border: 2px solid #111;
+}
+.msg.error { background: #ffe0e0; color: #8a0000; }
+.msg.ok { background: #dcf8dc; color: #0b5a0b; }
+.msg[hidden] { display: none; }
+/* The "Helpful links" drawer above the bottom menu */
+.drawer {
+  position: fixed;
+  left: 50%;
+  bottom: var(--navh, 90px);
+  transform: translateX(-50%);
+  width: min(660px, calc(100vw - 8.75rem));
+  z-index: 14;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;      /* only the tab and panel catch the mouse */
+}
+.drawer-handle,
+.drawer-panel {
+  pointer-events: auto;
+}
+.drawer-handle {
+  background: #8b6cf0;
+  color: #1a0f5c;
+  border: 2px solid #111;
+  border-bottom: 0;
+  border-radius: 20px 20px 0 0;
+  padding: .4rem 1.5rem;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+.drawer-panel {
+  width: 100%;
+  max-height: 0;             /* closed: no height, so it is hidden */
+  overflow: hidden;
+  background: #e6c9f5;
+  color: #1a0f5c;
+  border: 0 solid #111;
+  border-radius: 20px 20px 0 0;
+  padding: 0 1.2rem;
+  transition: max-height .3s ease, padding .3s ease;
+}
+.drawer-panel h2 { font-size: 1.1rem; margin-top: .6rem; }
+.drawer:hover .drawer-panel,
+.drawer:focus-within .drawer-panel,
+.drawer.open .drawer-panel {
+  max-height: 20rem;
+  padding: .4rem 1.2rem .8rem;
+  border-width: 2px 2px 0;
+}
+.drawer a { color: #1a0f9c; font-weight: bold; }
+ul.plain { margin: 8px 0 8px 1.2rem; text-align: left; }
+table.guide {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8px;
+}
+table.guide caption { text-align: left; font-weight: bold; padding-bottom: 6px; }
+table.guide th, table.guide td {
+  border: 2px solid #111;
+  padding: 8px;
+  text-align: left;
+}
+body.night .dialog a,
+body.night .drawer a { color: #9ec5ff; }
+body.night .drawer-handle,
+body.night .drawer-panel {
+  background: #000;
+  color: #fff;
+  border-color: #fff;
+}
+body.night .msg { border-color: #fff; }
+body.night table.guide th, body.night table.guide td { border-color: #fff; }

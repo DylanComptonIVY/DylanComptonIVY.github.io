@@ -1,26 +1,30 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>YourPage - Login</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Log in or sign up to YourPage, a social site for sharing photos with friends and groups.">
+  <title>Login</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <img class="hero-img" src="Images/landscape12.jpg" alt="Image of scenerary or people having fun">
-    
-    <header class="top-bar">
-        <a class="logo-box" href="index.html">
-            <img class="logo-img" src="Images/YourPageLOGO.jpg" alt="YourPage - a Social Site">
-        </a>
-    </header>
+  <img class="hero-img" src="Images/landscape16.jpg" alt="Scenic mountain landscape at sunrise">
 
-    <main class="login-page">
-        <div class="login-card">
-            <input type="text" placeholder="username">
-            <input type="password" placeholder="password">
-            <button onclick="location.href ='main.html'">continue</button>
-        </div>
-    </main>
+  <header class="top-bar">
+    <a class="logo-box" href="index.html">
+      <img class="logo-img" src="Images/YourPageLOGO.jpg" alt="YourPage">
+    </a>
+  </header>
+
+  <main class="login-page">
+    <h1 class="sr-only">Log in to YourPage</h1>
+    <div class="login-card">
+      <label class="sr-only" for="u">Username</label>
+      <input id="u" type="text" placeholder="username">
+      <label class="sr-only" for="p">Password</label>
+      <input id="p" type="password" placeholder="password">
+      <button onclick="location.href='main.html'">continue</button>
+    </div>
+  </main>
 </body>
 </html>
