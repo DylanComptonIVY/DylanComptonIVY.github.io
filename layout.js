@@ -3,7 +3,7 @@
 
    What is in here:
      1. Storage helpers        save and load things in this browser
-     2. Preferences            night mode and text size
+     2. Preferences            color theme and text size
      3. Page frame             header, sliding sidebars, bottom nav
      4. Pop-up windows         confirm, pick one, pick many
      5. People                 sample people, follower counts, search
@@ -46,9 +46,11 @@
 
   /* ---------- 2. Preferences ---------- */
 
-  const prefs = S('prefs', { night: false, size: 100, cc: true });
+  const prefs = S('prefs', { theme: 'white', size: 100, cc: true });
+  if (!prefs.theme) prefs.theme = prefs.night ? 'night' : 'white';   // older saved settings
   document.documentElement.style.fontSize = prefs.size + '%';
-  document.body.classList.toggle('night', prefs.night);
+  document.body.classList.toggle('night', prefs.theme === 'night');
+  document.body.classList.toggle('white', prefs.theme === 'white');
 
   /* ---------- 3. Page frame ---------- */
 

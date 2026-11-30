@@ -11,6 +11,7 @@
      7. Accounts page
      8. Pop-up windows
      9. Night mode        everything that changes at night, in one place
+     9b. Plain white mode the same pieces flipped: white, black text
     10. Small screens
    ========================================================================== */
 
@@ -22,6 +23,13 @@
   --card: #eef2f4;
   --ink: #111;
   --pill: #12b5d6;
+}
+
+body.white {
+  --rail: #fff;
+  --card: #fff;
+  --ink: #000;
+  --pill: #fff;
 }
 
 body.night {
@@ -838,6 +846,146 @@ body.night .seg button.on {
   background: #fff;
   color: #000;
 }
+
+
+/* ---------- 9b. Plain white mode ---------- */
+/* The same pieces as night mode, flipped: white everywhere, black text, black outlines. */
+body.white {
+  --rail: #fff;
+  --card: #fff;
+  --ink: #000;
+  --pill: #fff;
+}
+body.white {
+  background: #fff;
+}
+body.white::before,
+body.white::after {
+  background: #fff;
+  border-color: #000;
+}
+body.white .bar,
+body.white .rail,
+body.white .bottom {
+  background: #fff;
+  color: #000;
+  border-color: #000;
+}
+body.white .logo {
+  background: #fff;
+  border-color: #000;
+}
+body.white .handle {
+  background: #fff;
+  color: #000;
+  border-color: #000;
+}
+body.white .scrim {
+  background: rgba(255, 255, 255, .7);
+}
+body.white .bottom a,
+body.white .pill,
+body.white .btn,
+body.white .chip {
+  background: #fff;
+  color: #000;
+  border: 2px solid #000;
+}
+body.white .pill.sel,
+body.white .btn.on {
+  background: #000;
+  color: #fff;
+}
+body.white .gear {
+  background: #fff;
+  color: #000;
+  border-color: #000;
+}
+body.white .card {
+  background: #fff;
+  border: 2px solid #000;
+  color: #000;
+}
+body.white .field {
+  background: #fff;
+  color: #000;
+  border-color: #000;
+}
+body.white .field::placeholder {
+  color: #555;
+}
+body.white .list,
+body.white .row {
+  background: #fff;
+  border-color: #000;
+  color: #000;
+}
+body.white .icon,
+body.white .big-icon {
+  background-color: #fff;
+  color: #000;
+  border: 2px solid #000;
+}
+body.white .upload,
+body.white .opt,
+body.white .bubble {
+  background: #fff;
+  color: #000;
+  border-color: #000;
+}
+body.white .bubble::after {
+  border-top-color: #000;
+}
+body.white .avatar {
+  background-color: #fff;
+  border: 2px solid #000;
+  color: #000;
+}
+body.white .cap {
+  background: #fff;
+  color: #000;
+  border: 2px solid #000;
+}
+body.white .pimg {
+  border-color: #000;
+}
+body.white .circ {
+  background: #fff;
+  color: #000;
+  border-color: #000;
+}
+body.white .circ.on {
+  background: #000;
+  color: #fff;
+  outline-color: #000;
+}
+body.white .who,
+body.white .cbox {
+  background: #fff;
+  color: #000;
+  border: 2px solid #000;
+}
+body.white .seg button,
+body.white .tagchip {
+  background: #fff;
+  color: #000;
+  border-color: #000;
+}
+body.white .seg button.on {
+  background: #000;
+  color: #fff;
+}
+body.white .dialog a,
+body.white .drawer a { color: #0a3fa8; }
+body.white .drawer-handle,
+body.white .drawer-panel {
+  background: #fff;
+  color: #000;
+  border-color: #000;
+}
+body.white .msg { border-color: #000; }
+body.white table.guide th,
+body.white table.guide td { border-color: #000; }
 
 
 /* ---------- 10. Small screens ---------- */

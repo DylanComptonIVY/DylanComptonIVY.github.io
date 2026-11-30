@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Change text size, night mode and captions on YourPage, and find helpful accessibility resources.">
+  <meta name="description" content="Change text size, color theme and captions on YourPage, and find helpful accessibility resources.">
   <title>Settings - Your Page</title>
   <link rel="stylesheet" href="app.css">
 </head>
@@ -22,7 +22,14 @@
         </select>
       </div>
       <div class="row"><a class="name" href="mailto:you@example.com?subject=Bug report">report a bug</a></div>
-      <div class="row"><span class="name">Night mode</span><button class="btn toggle" id="night"></button></div>
+      <div class="row">
+        <label class="name" for="theme">Color theme</label>
+        <select class="btn" id="theme">
+          <option value="white">Plain white</option>
+          <option value="color">Colorful</option>
+          <option value="night">Night</option>
+        </select>
+      </div>
       <div class="row"><span class="name">Closed captions</span><button class="btn toggle" id="cc"></button></div>
     </div>
   </div>
@@ -53,17 +60,16 @@
 <script>
 const prefs = YP.prefs;
 const sizeSelect = document.getElementById('size');
-const nightButton = document.getElementById('night');
+const themeSelect = document.getElementById('theme');
 const ccButton = document.getElementById('cc');
 
 function drawButtons() {
-  nightButton.textContent = prefs.night ? 'on' : 'off';
   ccButton.textContent = prefs.cc ? 'on' : 'off';
-  nightButton.classList.toggle('on', prefs.night);
   ccButton.classList.toggle('on', prefs.cc);
 }
 
 sizeSelect.value = prefs.size;
+themeSelect.value = prefs.theme;
 drawButtons();
 
 sizeSelect.onchange = () => {
@@ -71,11 +77,11 @@ sizeSelect.onchange = () => {
   document.documentElement.style.fontSize = prefs.size + '%';
   YP.save('prefs', prefs);
 };
-nightButton.onclick = () => {
-  prefs.night = !prefs.night;
-  document.body.classList.toggle('night', prefs.night);
+themeSelect.onchange = () => {
+  prefs.theme = themeSelect.value;
+  document.body.classList.toggle('night', prefs.theme === 'night');
+  document.body.classList.toggle('white', prefs.theme === 'white');
   YP.save('prefs', prefs);
-  drawButtons();
 };
 ccButton.onclick = () => {
   prefs.cc = !prefs.cc;
