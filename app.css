@@ -988,31 +988,7 @@ body.white table.guide th,
 body.white table.guide td { border-color: #000; }
 
 
-/* ---------- 10. Small screens ---------- */
-
-@media (max-width: 800px) {
-  .bottom a {
-    font-size: 1rem;
-  }
-}
-
-@media (max-width: 700px) {
-  body {
-    padding: 0 3.875rem 150px;
-  }
-  .bottom {
-    width: calc(100vw - 7.75rem);
-  }
-  .bottom a {
-    font-size: .85rem;
-    padding: 10px 2px;
-  }
-  .bar h1 {
-    font-size: .95rem;
-  }
-}
-
-/* ---------- 11. Accessibility extras ---------- */
+/* ---------- 11. Accessibility extras, messages, Helpful links drawer ---------- */
 .sr-only {
   position: absolute;
   width: 1px;
@@ -1035,6 +1011,19 @@ body.white table.guide td { border-color: #000; }
 .msg.error { background: #ffe0e0; color: #8a0000; }
 .msg.ok { background: #dcf8dc; color: #0b5a0b; }
 .msg[hidden] { display: none; }
+ul.plain { margin: 8px 0 8px 1.2rem; text-align: left; }
+table.guide {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8px;
+}
+table.guide caption { text-align: left; font-weight: bold; padding-bottom: 6px; }
+table.guide th, table.guide td {
+  border: 2px solid #111;
+  padding: 8px;
+  text-align: left;
+}
+
 /* The "Helpful links" drawer above the bottom menu */
 .drawer {
   position: fixed;
@@ -1083,25 +1072,77 @@ body.white table.guide td { border-color: #000; }
   border-width: 2px 2px 0;
 }
 .drawer a { color: #1a0f9c; font-weight: bold; }
-ul.plain { margin: 8px 0 8px 1.2rem; text-align: left; }
-table.guide {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 8px;
+
+
+/* ---------- 10. Small screens ---------- */
+
+@media (max-width: 800px) {
+  .bottom a {
+    font-size: 1rem;
+  }
 }
-table.guide caption { text-align: left; font-weight: bold; padding-bottom: 6px; }
-table.guide th, table.guide td {
-  border: 2px solid #111;
-  padding: 8px;
-  text-align: left;
+
+@media (max-width: 700px) {
+  /* Phones: slimmer edge strips so the page itself gets more room */
+  body {
+    padding: 0 2.9rem 150px;
+  }
+  body::before,
+  body::after {
+    width: 2.4rem;
+  }
+  .rail.left {
+    left: 2.4rem;
+    transform: translateX(calc(-100% - 3rem));
+  }
+  .rail.right {
+    right: 2.4rem;
+    transform: translateX(calc(100% + 3rem));
+  }
+  body.open-L .rail.left,
+  body.open-R .rail.right {
+    transform: none;
+  }
+  .handle {
+    width: 2.2rem;
+    padding: 1.1rem .3rem;
+    font-size: .9rem;
+  }
+
+  /* The bottom menu and Helpful links tab use the whole screen width */
+  .bottom,
+  .drawer {
+    left: 0;
+    right: 0;
+    width: auto;
+    transform: none;
+  }
+  .bottom {
+    gap: 6px;
+    padding: 8px;
+  }
+  .bottom a {
+    font-size: .8rem;
+    padding: 6px 2px;
+    min-height: 46px;
+  }
+
+  /* Smaller header and card padding */
+  .bar {
+    gap: 12px;
+    padding: 6px 8px;
+  }
+  .bar h1 {
+    font-size: .95rem;
+  }
+  .logo {
+    height: 40px;
+  }
+  .card {
+    padding: 20px 14px;
+  }
+  .circ {
+    width: 5.6rem;
+    height: 5.6rem;
+  }
 }
-body.night .dialog a,
-body.night .drawer a { color: #9ec5ff; }
-body.night .drawer-handle,
-body.night .drawer-panel {
-  background: #000;
-  color: #fff;
-  border-color: #fff;
-}
-body.night .msg { border-color: #fff; }
-body.night table.guide th, body.night table.guide td { border-color: #fff; }
