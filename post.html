@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Share a photo on YourPage and tag friends or groups.">
+  <meta name="description" content="Share a photo or video on YourPage and tag friends or groups.">
   <title>Post - Your Page</title>
   <link rel="stylesheet" href="app.css">
 </head>
@@ -11,9 +11,13 @@
 <div id="content">
   <form class="card" id="postForm" novalidate>
     <label class="upload" id="up">
-      <span>Import image</span>
-      <input type="file" id="file" accept="image/*" hidden>
+      <span>Import image or video</span>
+      <input type="file" id="file" accept="image/*,video/*" hidden>
     </label>
+    <div class="transcript-box" id="tbox" hidden>
+      <label for="transcript">Transcript or captions (what is said or shown in the video)</label>
+      <textarea class="field" id="transcript" rows="3" maxlength="1500" placeholder="Type what is said in the video"></textarea>
+    </div>
     <label class="sr-only" for="desc">Description</label>
     <input class="field" id="desc" placeholder="Description" maxlength="300">
     <div class="tags">
@@ -36,15 +40,36 @@
 <script>
 const $ = id => document.getElementById(id);
 
+let video = null;  // the chosen video file (kept in the browser's bigger storage)
+const MAX_VIDEO_MB = 200;
 let image = '';    // the chosen picture, shrunk so it fits in browser storage
 let friends = [];  // people tagged in this post
 let groups = [];   // groups tagged in this post
 
-// Choosing a picture: shrink it and show it in the upload box.
+// Choosing a post:
 $('file').onchange = () => {
   const file = $('file').files[0];
   if (!file) return;
+  showError('');
 
+  // A video:
+  if (file.type.startsWith('video/')) {
+    if (file.size > MAX_VIDEO_MB * 1024 * 1024) {
+      showError('That video is bigger than ' + MAX_VIDEO_MB + ' MB. Try a shorter or smaller one.');
+      $('file').value = '';
+      return;
+    }
+    video = file;
+    image = '';
+    $('up').style.background = '';
+    $('up').querySelector('span').textContent = 'Video chosen: ' + file.name + ' (' + (file.size / 1048576).toFixed(1) + ' MB). Click to change.';
+    $('tbox').hidden = false;
+    return;
+  }
+
+  // A picture
+  video = null;
+  $('tbox').hidden = true;
   const reader = new FileReader();
   reader.onload = () => {
     const img = new Image();
@@ -108,15 +133,22 @@ function showError(text) {
 }
 $('desc').oninput = () => showError('');
 
-$('postForm').onsubmit = e => {
+$('postForm').onsubmit = async e => {
   e.preventDefault();
   // Check the form before anything is saved.
-  if (!image && !$('desc').value.trim()) {
-    showError('Add a picture or a description before posting.');
+  if (!image && !video && !$('desc').value.trim()) {
+    showError('Add a picture, video or description before posting.');
     $('desc').focus();
     return;
   }
   showError('');
+
+  const vid = video ? 'v' + Date.now() : '';
+  if (video) {
+    try { await YP.putVideo(vid, video); }
+    catch (err) { showError('Could not save that video in this browser. Try a smaller one.'); return; }
+  }
+
   const tags = $('tags').value
     .split(/[\s,]+/)
     .filter(Boolean)
@@ -124,7 +156,7 @@ $('postForm').onsubmit = e => {
     .join(' ');
 
   const post = {
-    id: Date.now(), mine: true, author: YP.S('account', {}).user || 'You', img: image, desc: $('desc').value, tags,
+    id: Date.now(), mine: true, author: YP.S('account', {}).user || 'You', img: image, vid, transcript: video ? $('transcript').value.trim() : '', desc: $('desc').value, tags,
     friends, groups, likes: [], dislikes: [], comments: []
   };
 
@@ -132,7 +164,6 @@ $('postForm').onsubmit = e => {
   posts.unshift(post);
   YP.save('posts', posts);
 
-  // Browser storage can be full, especially with large images.
   if (!YP.getPosts().some(p => p.id === post.id)) {
     showError('That image is too big to save. Try a smaller one.');
     return;

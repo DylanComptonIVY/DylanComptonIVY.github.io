@@ -25,7 +25,6 @@ a {
 
 /* ---------- Photo and header (both pages) ---------- */
 
-/* The photo fills the whole screen, behind everything */
 .hero-img {
   position: fixed;
   inset: 0;
@@ -35,7 +34,6 @@ a {
   z-index: -1;
 }
 
-/* Small logo on the left, button on the right */
 .top-bar {
   position: absolute;
   top: 0;

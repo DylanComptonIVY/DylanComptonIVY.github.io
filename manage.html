@@ -14,7 +14,7 @@
 
 <script src="layout.js"></script>
 <script>
-// This page is opened from the gear next to a tab or group: manage.html?type=tab&name=Friends
+
 const params = new URLSearchParams(location.search);
 const type = params.get('type') === 'group' ? 'group' : 'tab';
 const name = params.get('name') || '';

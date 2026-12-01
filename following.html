@@ -50,7 +50,7 @@ const personRow = (name, chips) => `
     ${chips ? `<span class="chips">${chips}</span>` : ''}
   </div>`;
 
-// "Find people": a few suggestions, or close matches for what was typed.
+// "Find people"
 function findHtml(mem) {
   const term = query.trim();
   const people = term ? YP.findPeople(term) : YP.suggested();
@@ -77,7 +77,7 @@ function findHtml(mem) {
   }).join('');
 }
 
-// "In your tabs" and "In your groups": everyone, with a label for each place they are.
+
 function listHtml(mem) {
   const key = tab === 'tabs' ? 'tabs' : 'groups';
   const type = tab === 'tabs' ? 'tab' : 'group';

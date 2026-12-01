@@ -38,7 +38,6 @@
     } catch (e) { /* ignore */ }
   }
 
-  // Make text safe to put inside HTML.
   const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
   const esc = text => String(text).replace(/[&<>"]/g, c => ESCAPES[c]);
 
@@ -265,7 +264,6 @@
 
   const followerText = name => shortNumber(followerCount(name)) + ' followers';
 
-  // How many single-letter mistakes apart two words are (a swapped pair counts as one).
   function editDistance(a, b) {
     const d = [];
     for (let i = 0; i <= a.length; i++) d[i] = [i];
@@ -335,9 +333,6 @@
   const following = () => [...new Set([...peopleIn('tab'), ...peopleIn('group')])];
 
   /* ---------- 6. Rows with buttons ---------- */
-
-  // Fills `el` with rows of [name, optional chip text] and a toggle button on each.
-  // If the page has a search box with id "q", it filters the rows as you type.
   function rows(el, items, label, doneLabel, onToggle) {
     el.innerHTML = items.map((item, i) => `
       <div class="row" data-n="${esc(item[0]).toLowerCase()}">
@@ -366,10 +361,44 @@
   }
 
   /* ---------- 7. Posts ---------- */
+  function videoDB() {
+    return new Promise((resolve, reject) => {
+      const open = indexedDB.open('yourpage-videos', 1);
+      open.onupgradeneeded = () => open.result.createObjectStore('videos');
+      open.onsuccess = () => resolve(open.result);
+      open.onerror = () => reject(open.error);
+    });
+  }
+  function videoRequest(mode, run) {
+    return videoDB().then(db => new Promise((resolve, reject) => {
+      const tx = db.transaction('videos', mode);
+      const request = run(tx.objectStore('videos'));
+      tx.oncomplete = () => resolve(request.result);
+      tx.onerror = tx.onabort = () => reject(tx.error);
+    }));
+  }
+  const putVideo = (key, blob) => videoRequest('readwrite', store => store.put(blob, key));
+  const getVideo = key => videoRequest('readonly', store => store.get(key));
+  const delVideo = key => videoRequest('readwrite', store => store.delete(key)).catch(() => {});
+
+  // Gives every <video data-vid="..."> on the page its picture.
+  const videoUrls = {};
+  function loadVideos(el) {
+    el.querySelectorAll('video[data-vid]').forEach(async video => {
+      const key = video.dataset.vid;
+      try {
+        if (!videoUrls[key]) {
+          const blob = await getVideo(key);
+          if (blob) videoUrls[key] = URL.createObjectURL(blob);
+        }
+      } catch (e) { /* handled below */ }
+      if (videoUrls[key]) video.src = videoUrls[key];
+      else video.replaceWith(Object.assign(document.createElement('p'), { className: 'meta', textContent: 'This video is not saved in this browser.' }));
+    });
+  }
 
   const me = () => S('account', {}).user || 'You';
 
-  // Older posts may be missing newer fields, so fill them in.
   function getPosts() {
     const posts = S('posts', []);
     let changed = false;
@@ -433,6 +462,10 @@
     const user = me();
     return `<article class="card pc" data-id="${post.id}">
       ${headerHtml(post)}
+      ${post.vid ? `<figure class="pvid">
+        <video class="pvideo" controls preload="metadata" data-vid="${esc(post.vid)}" aria-label="${esc(post.desc ? 'Video: ' + post.desc : 'Video posted on YourPage')}"></video>
+        ${post.transcript ? `<details class="transcript"><summary>Transcript</summary><p>${esc(post.transcript)}</p></details>` : ''}
+      </figure>` : ''}
       ${post.img ? `<img class="pimg" src="${esc(post.img)}" alt="${esc(post.desc ? 'Photo: ' + post.desc : 'Photo posted on YourPage')}">` : ''}
       ${captionHtml(post)}
       <div class="acts">
@@ -459,7 +492,7 @@
     if (!group) return;
 
     posts.unshift({
-      id: Date.now(), author: authorOf(post), mine: post.mine, img: post.img, desc: post.desc, tags: post.tags,
+      id: Date.now(), author: authorOf(post), mine: post.mine, img: post.img, vid: post.vid, transcript: post.transcript, desc: post.desc, tags: post.tags,
       friends: [], groups: [group], likes: [], dislikes: [], comments: [],
       repostedFrom: post.id
     });
@@ -481,10 +514,10 @@
       el.innerHTML = posts.length
         ? posts.map(p => postHtml(p, owner, openComments.has(String(p.id)))).join('')
         : emptyHtml;
+      loadVideos(el);
     };
     draw();
-
-    // Enter sends a comment
+    
     el.addEventListener('keydown', e => {
       if (e.key === 'Enter' && e.target.classList.contains('cin')) {
         e.target.closest('.cform').querySelector('[data-act="send"]').click();
@@ -534,7 +567,9 @@
       } else if (action === 'delete') {
         const sure = await confirmBox('Are you sure you want to delete this post? This can’t be undone.', 'Yes, delete');
         if (!sure) return;
-        save('posts', posts.filter(p => p !== post));
+        const remaining = posts.filter(p => p !== post);
+        save('posts', remaining);
+        if (post.vid && !remaining.some(p => p.vid === post.vid)) delVideo(post.vid);
         draw();
         return;
       }
@@ -617,6 +652,6 @@
     confirmBox, pick, pickMany,
     followerText, findPeople, suggested, following,
     rows, getPosts, showPosts, tagsOf,
-    setUpCreatePage
+    setUpCreatePage, putVideo
   };
 })();

@@ -10,8 +10,8 @@
      6. Posts
      7. Accounts page
      8. Pop-up windows
-     9. Night mode        everything that changes at night, in one place
-     9b. Plain white mode the same pieces flipped: white, black text
+     9. Night mode
+     9b. Plain white mode
     10. Small screens
    ========================================================================== */
 
@@ -127,7 +127,7 @@ body::after {
   flex: 1;
   min-height: 46px;
   display: flex;
-  align-items: center;       /* keeps labels centered at any text size */
+  align-items: center;
   justify-content: center;
   min-width: 0;
   text-align: center;
@@ -141,8 +141,6 @@ body::after {
 
 
 /* ---------- 3. Sidebars ---------- */
-
-/* Hidden off-screen until opened */
 .rail {
   position: fixed;
   top: 0;
@@ -367,7 +365,6 @@ a.btn {
   display: block;
 }
 
-/* A checkbox choice in the "tag a friend" window */
 .opt {
   display: flex;
   align-items: center;
@@ -496,7 +493,7 @@ a.name {
   gap: 10px;
 }
 .avatar {
-  object-fit: cover;          /* a picture icon fills the circle */
+  object-fit: cover;
   width: 2.75rem;
   height: 2.75rem;
   flex: none;
@@ -513,7 +510,6 @@ a.name {
   overflow-wrap: anywhere;
 }
 
-/* The whole image is shown, never cropped */
 .pimg {
   width: 100%;
   height: auto;
@@ -646,7 +642,7 @@ a.name {
   gap: 6px;
   flex-wrap: wrap;
 }
-.chips.centered {            /* also used for the tags on the Post page */
+.chips.centered {
   justify-content: center;
 }
 .tagchip {
@@ -716,7 +712,6 @@ a.name {
 
 
 /* ---------- 9. Night mode ---------- */
-/* Black everywhere, white text, white outlines. */
 
 body.night {
   background: #000;
@@ -849,7 +844,6 @@ body.night .seg button.on {
 
 
 /* ---------- 9b. Plain white mode ---------- */
-/* The same pieces as night mode, flipped: white everywhere, black text, black outlines. */
 body.white {
   --rail: #fff;
   --card: #fff;
@@ -988,6 +982,41 @@ body.white table.guide th,
 body.white table.guide td { border-color: #000; }
 
 
+/* Videos in posts */
+.pvid {
+  margin: 0;
+}
+.pvideo {
+  width: 100%;
+  max-height: 75vh;
+  background: #000;
+  border: 2px solid #111;
+  border-radius: 16px;
+  display: block;
+}
+.transcript {
+  margin-top: 6px;
+  background: rgba(255, 255, 255, .6);
+  color: #111;
+  border-radius: 14px;
+  padding: 8px 12px;
+  text-align: left;
+}
+.transcript summary { cursor: pointer; font-weight: bold; }
+.transcript-box {
+  width: min(420px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+}
+.transcript-box[hidden] { display: none; }
+.transcript-box .field { border-radius: 20px; text-align: left; resize: vertical; }
+body.night .pvideo { border-color: #fff; }
+body.night .transcript { background: #000; color: #fff; border: 2px solid #fff; }
+body.white .transcript { background: #fff; color: #000; border: 2px solid #000; }
+
+
 /* ---------- 11. Accessibility extras, messages, Helpful links drawer ---------- */
 .sr-only {
   position: absolute;
@@ -1024,7 +1053,7 @@ table.guide th, table.guide td {
   text-align: left;
 }
 
-/* The "Helpful links" drawer above the bottom menu */
+/* The "Helpful links"*/
 .drawer {
   position: fixed;
   left: 50%;
@@ -1035,7 +1064,7 @@ table.guide th, table.guide td {
   display: flex;
   flex-direction: column;
   align-items: center;
-  pointer-events: none;      /* only the tab and panel catch the mouse */
+  pointer-events: none;
 }
 .drawer-handle,
 .drawer-panel {
@@ -1054,7 +1083,7 @@ table.guide th, table.guide td {
 }
 .drawer-panel {
   width: 100%;
-  max-height: 0;             /* closed: no height, so it is hidden */
+  max-height: 0;
   overflow: hidden;
   background: #e6c9f5;
   color: #1a0f5c;
@@ -1083,33 +1112,42 @@ table.guide th, table.guide td {
 }
 
 @media (max-width: 700px) {
-  /* Phones: slimmer edge strips so the page itself gets more room */
-  body {
-    padding: 0 2.9rem 150px;
+  /* Phones:*/
+   body {
+    margin: 0;
+    padding: 0 calc(1.5rem + 2px) 130px;
+    font-size: .9rem;
   }
   body::before,
   body::after {
-    width: 2.4rem;
+    width: 1.5rem;
   }
+
+  /* Sidebars and their edge tabs:*/
   .rail.left {
-    left: 2.4rem;
-    transform: translateX(calc(-100% - 3rem));
+    left: 1.5rem;
+    transform: translateX(calc(-100% - 2rem));
   }
   .rail.right {
-    right: 2.4rem;
-    transform: translateX(calc(100% + 3rem));
+    right: 1.5rem;
+    transform: translateX(calc(100% + 2rem));
   }
   body.open-L .rail.left,
   body.open-R .rail.right {
     transform: none;
   }
   .handle {
-    width: 2.2rem;
-    padding: 1.1rem .3rem;
-    font-size: .9rem;
+    width: 1.6rem;
+    padding: .8rem .15rem;
+    font-size: .75rem;
+    left: .05rem;
+  }
+  .handle.right {
+    left: auto;
+    right: .05rem;
   }
 
-  /* The bottom menu and Helpful links tab use the whole screen width */
+  /* Bottom menu and Helpful links tab:*/
   .bottom,
   .drawer {
     left: 0;
@@ -1118,31 +1156,96 @@ table.guide th, table.guide td {
     transform: none;
   }
   .bottom {
-    gap: 6px;
-    padding: 8px;
+    gap: 4px;
+    padding: 6px;
   }
   .bottom a {
-    font-size: .8rem;
-    padding: 6px 2px;
+    font-size: .72rem;
+    padding: 4px 2px;
     min-height: 46px;
   }
+  .drawer-handle {
+    font-size: .8rem;
+    padding: .3rem 1rem;
+  }
 
-  /* Smaller header and card padding */
+  /* Header */
   .bar {
-    gap: 12px;
-    padding: 6px 8px;
+    gap: 8px;
+    padding: 4px 6px;
   }
   .bar h1 {
-    font-size: .95rem;
+    font-size: .85rem;
   }
   .logo {
-    height: 40px;
+    height: 34px;
+  }
+
+  .shell {
+    padding: 6px 0;
   }
   .card {
-    padding: 20px 14px;
+    padding: 12px 8px;
+    gap: 10px;
+    border-radius: 22px;
+  }
+  .card.pc {
+    padding: 10px 8px;
+    margin-bottom: 12px;
+  }
+  .avatar {
+    width: 2.1rem;
+    height: 2.1rem;
+    font-size: .95rem;
+  }
+  .pname {
+    font-size: .9rem;
+  }
+  .cap {
+    padding: 8px 10px;
+    font-size: .85rem;
+    border-radius: 20px;
+  }
+  .ctags {
+    font-size: .8rem;
+  }
+  .pimg {
+    border-radius: 12px;
+  }
+    .acts {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 4px;
+    justify-content: space-between;
   }
   .circ {
-    width: 5.6rem;
-    height: 5.6rem;
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 4.2rem;
+    width: auto;
+    height: auto;
+    aspect-ratio: 1;
+    font-size: clamp(7px, 2.4vw, 11px);
+    overflow: hidden;
   }
-}
+  .circ[data-act="like"],
+  .circ[data-act="dislike"] {
+    font-size: clamp(13px, 4.4vw, 18px);
+  }
+  .circ b {
+    font-size: clamp(8px, 2.7vw, 13px);
+  }
+  }
+  .who,
+  .cbox {
+    padding: 8px;
+    font-size: .85rem;
+    border-radius: 16px;
+  }
+  .btn {
+    font-size: .85rem;
+  }
+  .field {
+    padding: 8px;
+    font-size: .9rem;
+  }
